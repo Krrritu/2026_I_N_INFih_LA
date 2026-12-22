@@ -20,8 +20,41 @@ jobs:
             docker start hello-world-printer-dev
             make test_smoke
             docker logs hello-world-printer-dev
+      - when:
+          condition:
+            equal: [master, << pipeline.git.branch >>]
+          steps:
+            - run:
+                name: Publikacja na Docker Hub (SHA i latest)
+                command: |
+                  set -eu
+                  image="$USERNAME/hello-world-printer"
+                  make -o docker_build docker_push TAG="$image:$CIRCLE_SHA1"
+                  make -o docker_build docker_push TAG="$image:latest"
+                  docker manifest inspect "$image:$CIRCLE_SHA1" >/dev/null
+            - run:
+                name: Pobranie obrazu z Docker Hub i test HTTP
+                command: |
+                  set -eu
+                  image="$USERNAME/hello-world-printer"
+                  expected=$(docker image inspect hello-world-printer --format '{{.Id}}')
+                  docker stop hello-world-printer-dev
+                  docker rm hello-world-printer-dev
+                  docker rmi "$image:$CIRCLE_SHA1" "$image:latest" hello-world-printer
+                  docker run --pull=always -d --name printer-client -p 5000:5000 "$image:latest"
+                  test "$(docker inspect printer-client --format '{{.Image}}')" = "$expected"
+                  make test_smoke
 
 workflows:
   basic:
     jobs:
-      - build-and-test
+      - build-and-test:
+          context: dockerhub
+          filters:
+            branches:
+              only: master
+      - build-and-test:
+          name: test-branch
+          filters:
+            branches:
+              ignore: master
