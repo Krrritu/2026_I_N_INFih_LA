@@ -1,18 +1,19 @@
+from flask import Response, request
+
 from hello_world import app
-from hello_world.formater import get_formatted
-from hello_world.formater import SUPPORTED, PLAIN
-from flask import request
+from hello_world.formater import JSON, PLAIN, SUPPORTED, get_formatted
 
 moje_imie = "Paweł"
 msg = "Hello World!"
 
+
 @app.route('/')
 def index():
-    output = request.args.get('output')
-    if not output:
-        output = PLAIN
-    return get_formatted(msg, moje_imie,
-                         output.lower())
+    output = (request.args.get('output') or PLAIN).lower()
+    body = get_formatted(msg, moje_imie, output)
+    mime = 'application/json' if output == JSON else 'text/plain'
+    return Response(body, mimetype=mime)
+
 
 @app.route('/outputs')
 def supported_output():
