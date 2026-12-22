@@ -1,0 +1,6 @@
+*
+!requirements.txt
+!hello_world/
+!hello_world/*.py
+!main.py
+**/__pycache__/
