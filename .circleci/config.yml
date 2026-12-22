@@ -9,6 +9,17 @@ jobs:
       - run: make deps
       - run: make lint
       - run: make test
+      - run: make docker_build
+      - run: make -o docker_build docker_run
+      - run: make test_smoke
+      - run:
+          name: Restart kontenera i kontrola odpowiedzi
+          command: |
+            docker ps
+            docker stop hello-world-printer-dev
+            docker start hello-world-printer-dev
+            make test_smoke
+            docker logs hello-world-printer-dev
 
 workflows:
   basic:
