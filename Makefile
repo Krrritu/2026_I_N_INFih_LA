@@ -22,4 +22,4 @@ docker_run: docker_build
 	docker run --name hello-world-printer-dev -p 5000:5000 -d hello-world-printer
 
 test_smoke:
-	curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:5000/
+	curl --fail --silent --show-error --retry 10 --retry-all-errors --max-time 5 --retry-delay 1 http://127.0.0.1:5000/
