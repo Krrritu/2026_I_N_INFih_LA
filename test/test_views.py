@@ -10,9 +10,9 @@ class FlaskrTestCase(unittest.TestCase):
 
     def test_outputs(self):
         rv = self.app.get('/outputs')
-        s = str(rv.data)
+        s = str(rv.get_data(as_text=True))
         ','.join(SUPPORTED) in s
 
     def test_msg_with_output(self):
         rv = self.app.get('/?output=json')
-        self.assertEqual(b'{ "imie":"Natalia", "mgs":Hello World!"}', rv.data)
+        self.assertEqual('{ "imie":"Paweł", "mgs":Hello World!"}', rv.get_data(as_text=True))
