@@ -1,56 +1,31 @@
-# Simple Flask App
+# Hello World Printer
 
-Aplikacja Dydaktyczna wyświetlająca imię i wiadomość w różnych formatach dla zajęć
-o Continuous Integration, Continuous Delivery i Continuous Deployment.
+Aplikacja Flask wyświetla imię i powitanie. Endpoint `/outputs` podaje listę formatów.
+Wybierz format parametrem `output`, np. `/?output=plain_uppercase`.
 
-- W projekcie wykorzystamy virtual environment, dla utworzenia hermetycznego środowisko dla aplikacji:
+## Instalacja
 
-  ```
-  # tworzymy hermetyczne środowisko dla bibliotek aplikacji:
-  $ python -m venv .venv
+W katalogu projektu utwórz środowisko Pythona i aktywuj je w Git Bash na Windows.
 
-  # aktywowanie hermetycznego środowiska
-  $ source .venv/Scripts/activate
-  $ pip install -r requirements.txt
-  $ pip install -r test_requirements.txt
+```bash
+python -m venv .venv
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt -r test_requirements.txt
+```
 
-  # zobacz
-  $ pip list
-  ```
+Na Linuxie i macOS użyj `source .venv/bin/activate`. W PowerShell użyj
+`.\.venv\Scripts\Activate.ps1`. Aktywację powtórz w każdej nowej sesji.
 
-  Sprawdź: [tutorial venv](https://docs.python.org/3/tutorial/venv.html) oraz [biblioteki flask](http://flask.pocoo.org).
+## Uruchomienie i weryfikacja
 
-- Uruchamianie applikacji:
+Uruchom `python main.py` i otwórz http://127.0.0.1:5000/ w przeglądarce.
+W drugim terminalu Git Bash sprawdź odpowiedzi.
 
-  ```
-  # jako zwykły program
-  $ python main.py
+```bash
+curl -f http://127.0.0.1:5000/
+curl -f http://127.0.0.1:5000/outputs
+curl -f 'http://127.0.0.1:5000/?output=json'
+```
 
-  # albo:
-  $ PYTHONPATH=. FLASK_APP=hello_world flask run
-  ```
-
-- Uruchamianie testów (see: http://doc.pytest.org/en/latest/capture.html):
-
-  ```
-  $ PYTHONPATH=. py.test
-  $ PYTHONPATH=. py.test --verbose -s
-  ```
-
-- Kontynuując pracę z projektem, aktywowanie hermetycznego środowiska dla aplikacji py:
-
-  ```
-  # deaktywacja
-  $ deactivate
-  ```
-
-  ```
-  # aktywacja 
-  $ source .venv/Source/activate
-  ```
-
-- Integracja z TravisCI:
-
-  ```
-  # miejsce na twoje notatki
-  ```
+Zatrzymaj serwer przez Ctrl+C. W aktywnym środowisku uruchom testy
+poleceniem `python -m pytest -v -s`. Polecenie `deactivate` zamyka środowisko.
