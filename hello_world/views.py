@@ -4,7 +4,7 @@ from hello_world import app
 from hello_world.formater import JSON, PLAIN, SUPPORTED, get_formatted
 
 moje_imie = "Paweł"
-msg = "Hello World?"
+msg = "Hello World!"
 
 
 @app.route('/')
