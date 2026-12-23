@@ -45,16 +45,75 @@ jobs:
                   test "$(docker inspect printer-client --format '{{.Image}}')" = "$expected"
                   make test_smoke
 
+  deploy:
+    docker:
+      - image: mcr.microsoft.com/azure-cli:latest
+    environment:
+      RESOURCE_GROUP: hello-rg
+      APP_NAME: hello-world-printer
+      IMAGE: docker.io/krrritu/hello-world-printer
+    steps:
+      - run:
+          name: Logowanie do Azure przez OIDC
+          command: |
+            set -eu
+            az login --service-principal \
+              -u "$AZURE_CLIENT_ID" \
+              --tenant "$AZURE_TENANT_ID" \
+              --federated-token "$CIRCLE_OIDC_TOKEN" \
+              --output none
+            az config set extension.use_dynamic_install=yes_without_prompt
+
+      - run:
+          name: Wdrozenie do Azure Container Apps
+          command: |
+            set -eu
+            az containerapp update \
+              --name "$APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --image "$IMAGE:$CIRCLE_SHA1" \
+              --revision-suffix "${CIRCLE_SHA1:0:7}" \
+              --output none
+
+      - run:
+          name: Smoke test aplikacji w Azure
+          command: |
+            set -eu
+            FQDN=$(az containerapp show \
+              --name "$APP_NAME" \
+              --resource-group "$RESOURCE_GROUP" \
+              --query properties.configuration.ingress.fqdn \
+              --output tsv)
+
+            echo "Sprawdzam https://$FQDN/"
+
+            for i in $(seq 1 10); do
+              curl -fsS --max-time 15 "https://$FQDN/" && exit 0
+              sleep 5
+            done
+
+            echo "Aplikacja nie odpowiada"
+            exit 1
+
 workflows:
-  basic:
+  build-deploy:
     jobs:
       - build-and-test:
           context: dockerhub
           filters:
             branches:
               only: master
+
       - build-and-test:
           name: test-branch
           filters:
             branches:
               ignore: master
+
+      - deploy:
+          context: azure
+          requires:
+            - build-and-test
+          filters:
+            branches:
+              only: master
