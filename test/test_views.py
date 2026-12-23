@@ -31,3 +31,12 @@ def test_xml():
     assert root.tag == 'greetings'
     assert root.findtext('name') == 'Paweł'
     assert root.findtext('msg') == 'Hello World!'
+
+
+def test_custom_name():
+    response = app.test_client().get('/?name=apolonia&output=json')
+    assert response.status_code == 200
+    assert response.get_json() == {
+        'imie': 'apolonia',
+        'msg': 'Hello World!'
+    }

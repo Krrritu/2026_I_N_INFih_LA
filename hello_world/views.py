@@ -10,7 +10,8 @@ msg = "Hello World!"
 @app.route('/')
 def index():
     output = (request.args.get('output') or PLAIN).lower()
-    body = get_formatted(msg, moje_imie, output)
+    name = request.args.get('name', moje_imie)
+    body = get_formatted(msg, name, output)
     if output == JSON:
         mime = 'application/json'
     elif output == XML:
