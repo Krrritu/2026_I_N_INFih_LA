@@ -1,7 +1,7 @@
 from flask import Response, request
 
 from hello_world import app
-from hello_world.formater import JSON, PLAIN, SUPPORTED, get_formatted
+from hello_world.formater import JSON, XML, PLAIN, SUPPORTED, get_formatted
 
 moje_imie = "Paweł"
 msg = "Hello World!"
@@ -11,7 +11,12 @@ msg = "Hello World!"
 def index():
     output = (request.args.get('output') or PLAIN).lower()
     body = get_formatted(msg, moje_imie, output)
-    mime = 'application/json' if output == JSON else 'text/plain'
+    if output == JSON:
+        mime = 'application/json'
+    elif output == XML:
+        mime = 'application/xml'
+    else:
+        mime = 'text/plain'
     return Response(body, mimetype=mime)
 
 
